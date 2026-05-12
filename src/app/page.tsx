@@ -1,65 +1,181 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import {
+  Package,
+  ShoppingCart,
+  DollarSign,
+  Clock,
+  TrendingUp,
+  AlertCircle,
+} from "lucide-react";
+import { useAdminStore, Order } from "@/store/admin";
+
+export default function Dashboard() {
+  const { orders } = useAdminStore();
+  const [stats, setStats] = useState({
+    totalOrders: 0,
+    pendingOrders: 0,
+    totalRevenue: 0,
+    recentOrders: [] as Order[],
+  });
+
+  useEffect(() => {
+    const pending = orders.filter((o) => o.status === "pending");
+    const revenue = orders
+      .filter((o) => o.status !== "cancelled")
+      .reduce((sum, o) => sum + o.total, 0);
+
+    setStats({
+      totalOrders: orders.length,
+      pendingOrders: pending.length,
+      totalRevenue: revenue,
+      recentOrders: orders.slice(-5).reverse(),
+    });
+  }, [orders]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div>
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+        <p className="text-muted-foreground">
+          Welcome to Rose Bookshop Admin
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <StatCard
+          icon={ShoppingCart}
+          label="Total Orders"
+          value={stats.totalOrders.toString()}
+          color="bg-blue-500"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+        <StatCard
+          icon={Clock}
+          label="Pending"
+          value={stats.pendingOrders.toString()}
+          color="bg-warning"
+        />
+        <StatCard
+          icon={DollarSign}
+          label="Revenue"
+          value={`Br ${stats.totalRevenue.toLocaleString()}`}
+          color="bg-success"
+        />
+        <StatCard
+          icon={Package}
+          label="Products"
+          value="54"
+          color="bg-rose"
+        />
+      </div>
+
+      <div className="bg-card rounded-2xl border border-border p-6">
+        <h2 className="text-lg font-bold text-foreground mb-4">
+          Recent Orders
+        </h2>
+        {stats.recentOrders.length === 0 ? (
+          <div className="text-center py-8">
+            <AlertCircle
+              size={32}
+              className="text-muted-foreground mx-auto mb-2"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <p className="text-muted-foreground">No orders yet</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="text-left py-3 px-4 text-muted-foreground font-medium">
+                    Order ID
+                  </th>
+                  <th className="text-left py-3 px-4 text-muted-foreground font-medium">
+                    Customer
+                  </th>
+                  <th className="text-left py-3 px-4 text-muted-foreground font-medium">
+                    Total
+                  </th>
+                  <th className="text-left py-3 px-4 text-muted-foreground font-medium">
+                    Status
+                  </th>
+                  <th className="text-left py-3 px-4 text-muted-foreground font-medium">
+                    Date
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recentOrders.map((order) => (
+                  <tr
+                    key={order.id}
+                    className="border-b border-border last:border-0"
+                  >
+                    <td className="py-3 px-4 font-mono text-foreground">
+                      {order.id}
+                    </td>
+                    <td className="py-3 px-4 text-foreground">
+                      {order.customer.name}
+                    </td>
+                    <td className="py-3 px-4 text-foreground font-medium">
+                      Br {order.total.toLocaleString()}
+                    </td>
+                    <td className="py-3 px-4">
+                      <StatusBadge status={order.status} />
+                    </td>
+                    <td className="py-3 px-4 text-muted-foreground">
+                      {new Date(order.date).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  color,
+}: {
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  label: string;
+  value: string;
+  color: string;
+}) {
+  return (
+    <div className="bg-card rounded-2xl border border-border p-5">
+      <div className="flex items-center gap-3 mb-3">
+        <div className={`p-2 ${color} rounded-xl`}>
+          <Icon size={18} className="text-white" />
+        </div>
+        <span className="text-sm text-muted-foreground">{label}</span>
+      </div>
+      <p className="text-2xl font-bold text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const colors: Record<string, string> = {
+    pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+    confirmed: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    shipped: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
+    delivered: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+    cancelled: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+  };
+
+  return (
+    <span
+      className={`px-2 py-1 rounded-full text-xs font-medium ${
+        colors[status] || colors.pending
+      }`}
+    >
+      {status}
+    </span>
   );
 }

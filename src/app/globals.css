@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8f9fa;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --primary: #e8a0bf;
+  --primary-dark: #d4789e;
+  --primary-foreground: #1a1a1a;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f5f5f5;
+  --muted-foreground: #6b7280;
+  --border: #e5e7eb;
+  --sidebar: #1a1a2e;
+  --sidebar-foreground: #e5e5e5;
+  --sidebar-hover: #232340;
+  --rose: #e8a0bf;
+  --rose-dark: #c77da0;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+}
+
+.dark {
+  --background: #0f0f1a;
+  --foreground: #e5e5e5;
+  --card: #1a1a2e;
+  --card-foreground: #e5e5e5;
+  --primary: #e8a0bf;
+  --primary-dark: #d4789e;
+  --primary-foreground: #1a1a2e;
+  --secondary: #232340;
+  --secondary-foreground: #e5e5e5;
+  --muted: #232340;
+  --muted-foreground: #9ca3af;
+  --border: #3a3a5c;
+  --sidebar: #0a0a15;
+  --sidebar-foreground: #e5e5e5;
+  --sidebar-hover: #1a1a2e;
+  --rose: #e8a0bf;
+  --rose-dark: #c77da0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-rose: var(--rose);
+  --color-rose-dark: var(--rose-dark);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
